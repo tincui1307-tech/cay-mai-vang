@@ -1,0 +1,28 @@
+name: Build Cay Mai Vang EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+          architecture: 'x86'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller==5.13.2
+
+      - name: Build
+        run: pyinstaller --onefile --windowed Cay_Mai_Vang.pyw
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cay-Mai-Vang-EXE
+          path: dist/Cay_Mai_Vang.exe
