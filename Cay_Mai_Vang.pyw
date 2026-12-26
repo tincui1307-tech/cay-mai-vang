@@ -4,97 +4,99 @@ import random
 
 # ==========================================
 # CAY MAI VANG - XUAN 2027
-# Python 3.8 compatible
+# DESKTOP PET - PYTHON 3.8
 # ==========================================
 
 W = 600
 H = 680
+TRANSPARENT = "#ff00ff"
 
 root = tk.Tk()
 root.title("CAY MAI VANG - XUAN 2027")
-root.geometry("600x680")
-root.resizable(False, False)
+
+# An vien cua so
+root.overrideredirect(True)
 root.attributes("-topmost", True)
-root.configure(bg="#10251e")
+
+# Tao nen trong suot tren Windows
+root.configure(bg=TRANSPARENT)
+
+try:
+    root.wm_attributes("-transparentcolor", TRANSPARENT)
+except tk.TclError:
+    pass
+
+# Vi tri ban dau: goc duoi ben phai man hinh
+screen_w = root.winfo_screenwidth()
+screen_h = root.winfo_screenheight()
+
+root.geometry(
+    f"{W}x{H}+{screen_w-W-35}+{screen_h-H-70}"
+)
+
+# ==========================================
+# CANVAS
+# ==========================================
 
 canvas = tk.Canvas(
     root,
     width=W,
     height=H,
-    bg="#10251e",
-    highlightthickness=0
+    bg=TRANSPARENT,
+    highlightthickness=0,
+    bd=0
 )
 canvas.pack()
 
+# ==========================================
+# KÉO THA CAY MAI
+# ==========================================
+
+drag_data = {"x": 0, "y": 0}
+
+
+def start_drag(event):
+    drag_data["x"] = event.x_root - root.winfo_x()
+    drag_data["y"] = event.y_root - root.winfo_y()
+
+
+def drag_window(event):
+    x = event.x_root - drag_data["x"]
+    y = event.y_root - drag_data["y"]
+    root.geometry(f"+{x}+{y}")
+
+
+# ==========================================
+# MENU CHUOT PHAI
+# ==========================================
+
+def show_menu(event):
+    menu = tk.Menu(root, tearoff=0)
+    menu.add_command(
+        label="Thoat cay mai",
+        command=root.destroy
+    )
+
+    try:
+        menu.tk_popup(event.x_root, event.y_root)
+    finally:
+        menu.grab_release()
+
+
+canvas.bind("<Button-1>", start_drag)
+canvas.bind("<B1-Motion>", drag_window)
+canvas.bind("<Button-3>", show_menu)
+
+root.bind("<Escape>", lambda event: root.destroy())
+
+# ==========================================
+# DU LIEU HOA MAI VA CANH HOA ROI
+# ==========================================
+
 random.seed(2027)
 
-# Danh sach hoa mai va canh hoa roi
 flowers = []
 petals = []
-
-# ==========================================
-# VE NEN TRÒI
-# ==========================================
-
-def draw_background():
-    # Nen troi dem
-    colors = [
-        "#10251e",
-        "#142b25",
-        "#19372b",
-        "#21432e",
-        "#294b30"
-    ]
-
-    for i, color in enumerate(colors):
-        y1 = i * 110
-        y2 = (i + 1) * 110
-        canvas.create_rectangle(
-            0, y1, W, y2,
-            fill=color,
-            outline=color
-        )
-
-    # Mat trang
-    canvas.create_oval(
-        430, 55, 520, 145,
-        fill="#ffe9a6",
-        outline="#ffe9a6"
-    )
-
-    # Sao tren troi
-    for i in range(55):
-        x = random.randint(5, W - 5)
-        y = random.randint(10, 250)
-        size = random.choice([1, 2, 3])
-
-        canvas.create_oval(
-            x, y, x + size, y + size,
-            fill="#fff1c2",
-            outline=""
-        )
-
-    # Doi nui phia xa
-    canvas.create_polygon(
-        0, 490,
-        100, 420,
-        200, 475,
-        330, 405,
-        460, 465,
-        600, 410,
-        600, 680,
-        0, 680,
-        fill="#183a2b",
-        outline=""
-    )
-
-    # Mat dat
-    canvas.create_rectangle(
-        0, 570, W, H,
-        fill="#102a20",
-        outline=""
-    )
-
 
 # ==========================================
 # VE CANH CAY
@@ -115,7 +117,6 @@ def branch(x, y, length, angle, width, depth):
         capstyle=tk.ROUND
     )
 
-    # Hai nhanh nho
     spread = 0.48
 
     branch(
@@ -147,8 +148,6 @@ def draw_tree():
         smooth=True,
         capstyle=tk.ROUND
     )
-
-    # Tao dang than cay
     canvas.create_line(
         292, 570,
         285, 470,
@@ -181,12 +180,10 @@ def draw_tree():
 def create_flowers():
     flowers.clear()
 
-    # Phan tan hoa quanh cac canh
     for i in range(105):
         x = random.randint(75, 525)
         y = random.randint(125, 440)
 
-        # Tao dang tan cay hinh tron
         dx = (x - 300) / 235
         dy = (y - 285) / 185
 
@@ -197,7 +194,6 @@ def create_flowers():
 
 
 def draw_flower(x, y, size, phase, t):
-    # Hoa rung nhe
     pulse = 1 + 0.08 * math.sin(t * 0.06 + phase)
     r = size * pulse
 
@@ -284,12 +280,6 @@ def draw_title():
         fill="#ffd52f",
         font=("Arial", 23, "bold")
     )
-
-
-# ==========================================
-# HOAT ANH
-# ==========================================
-
 t = 0
 
 
@@ -297,7 +287,6 @@ def animate():
     global t
 
     t += 1
-
     canvas.delete("moving")
 
     # Ve hoa mai
@@ -314,7 +303,6 @@ def animate():
 # KHOI DONG CHUONG TRINH
 # ==========================================
 
-draw_background()
 draw_tree()
 create_flowers()
 create_petals()
@@ -323,3 +311,10 @@ draw_title()
 animate()
 
 root.mainloop()
+
+# ==========================================
+# HOAT ANH
+# ==========================================
+    
+
+    # Tao dang than cay
